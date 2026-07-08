@@ -3,9 +3,11 @@ const User = require("../models/User");
 const mailSender =  require("../utiils/mailSender");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
+require("dotenv").config();
 
 // Reset password token -> frontend link hai jo email me jayegi
 exports.resetPasswordToken = async(req, res) => {
+    
     try {
          // Fetch data from req
         const email = req.body.email;
@@ -13,7 +15,7 @@ exports.resetPasswordToken = async(req, res) => {
         // email validation
         const user = await User.findOne({email});
         if(!user){
-            return res.status(403).json({
+            return res.status(404).json({
                 success: false,
                 message: "User didnot registed , please signup "
             })
@@ -33,7 +35,7 @@ exports.resetPasswordToken = async(req, res) => {
 
         )
         
-        const url = `https://localhost:3000/update-password/${token}`;
+        const url = `${process.env.FRONTEND_URL}/update-password/${token}`;
 
         await mailSender(email,"Reset Password Link: ", passwordReset(email,url));
 

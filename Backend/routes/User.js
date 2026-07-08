@@ -8,7 +8,8 @@ router.post("/login", login);
 router.post("/signup", signin);
 router.post("/otp", sendOtp);
 
-router.post("/changepassword", auth, changePassword);
+
+router.post("/changepassword",  auth,changePassword);
 
 router.post("/reset-password-token", resetPasswordToken);
 

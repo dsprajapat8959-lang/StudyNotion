@@ -34,7 +34,6 @@ exports.sendOtp = async(req, res)=>{
         }
         
         const savedOtp = await OTP.create({email,otp});
-        console.log(savedOtp);
 
         return res.status(200).json({
             success: true,
@@ -57,6 +56,7 @@ exports.sendOtp = async(req, res)=>{
 exports.login = async(req,res)=>{
     try {
          const {email,password} = req.body;
+         console.log("Login request received with email: ", email);
     
         if(!email || !password){
             return res.status(403).json({
@@ -66,7 +66,7 @@ exports.login = async(req,res)=>{
             })
         }
         // User exist or not
-        const user = await User.findOne({email});
+        const user = await User.findOne({email}).populate("additionalDetails").exec();
         if(!user){
             return res.status(401).json({
                 success: false,
@@ -92,19 +92,21 @@ exports.login = async(req,res)=>{
                 httpOnly: true
             }
         
-            res.cookie("token", token, options).status(200).json({
+           return res.cookie("token", token, options).status(200).json({
                 success: true,
+                token: token,
+                user: user,
                 message: "Token saved in cookie"
             })
         }
-        res.status(403).json({
+        return res.status(403).json({
             success: false,
             message: "Data is invalid or Password is wrong"
         })
 
 
 }catch (e) {
-    console.log("Error occured while login: ", e.message);
+    console.log("Error occured while login: ", e);
     return res.status(500).json({
         success: false,
         message: "Error occured in login: "
@@ -147,6 +149,7 @@ exports.signin = async(req,res)=>{
 
         // find most recent otp store for the user
         const dbotp = await OTP.findOne({email}).sort({createdAt:-1}).limit(1);
+        console.log("Otp",dbotp);
         const currentOtp = dbotp.otp;
         // validate otp
         if(currentOtp !== otp){
@@ -195,7 +198,8 @@ exports.signin = async(req,res)=>{
             console.log("Error occured while login: ", e);
             return res.status(500).json({
                 success: false,
-                message: "Error occured in signin: "
+                message: "Error occured in signin: ",
+                error: e
             })
             
         }

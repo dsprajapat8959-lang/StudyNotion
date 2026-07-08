@@ -11,7 +11,7 @@ const OTPSchema = mongoose.Schema({
     createdAt:{
         type: Date,
         default: Date.now(),
-        expires: 5*60,
+        expires: 10*60,
     },
     otp:{
         type: String,
@@ -22,7 +22,7 @@ const OTPSchema = mongoose.Schema({
 async function sendVerificationEmail(email,otp) {
     try {
         const mailResponse =   await sendMail(email,"Verification message",otpTemplate(otp));
-        console.log("Email sent successfully", mailResponse);
+        console.log("Email sent successfully....");
     } catch (e) {
         console.log("error occured in sending email: ", e.message);
         

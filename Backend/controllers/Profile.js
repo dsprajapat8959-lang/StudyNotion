@@ -118,6 +118,7 @@ exports.getAllUserDetails = async (req, res) => {
 
 exports.getEnrolledCourses = async (req, res) => {
     try {
+        console.log("Get all courses")
         const userId = req.user.id;
         const course = await User.findById(userId).select("courses").populate("courses");
 
